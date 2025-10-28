@@ -1,0 +1,23 @@
+{
+  "name": "pizzacommande",
+  "version": "1.0.0",
+  "main": "index.js",
+  "directories": {
+    "test": "tests"
+  },
+  "scripts": {
+    "dev": "vite",
+    "test": "vitest --reporter=verbose",
+    "test:ui": "vitest --ui"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "description": "",
+  "devDependencies": {
+    "@vitest/ui": "^4.0.4",
+    "jsdom": "^27.0.1",
+    "vite": "^7.1.12",
+    "vitest": "^4.0.4"
+  }
+}

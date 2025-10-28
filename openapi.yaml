@@ -1,0 +1,69 @@
+openapi: 3.0.3
+info:
+  title: Pizza Commande API
+  version: 1.0.0
+servers:
+  - url: http://localhost:8080
+paths:
+  /api/pizzas:
+    get:
+      summary: Liste des pizzas du menu
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Pizza" }
+  /api/orders:
+    post:
+      summary: Créer une commande et retourner le calcul de prix
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/Order" }
+      responses:
+        "201":
+          description: Price calculé
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Price" }
+components:
+  schemas:
+    Ingredient:
+      type: object
+      required: [name, price]
+      properties:
+        name: { type: string }
+        price: { type: number, format: float }
+    Pizza:
+      type: object
+      required: [name, price]
+      properties:
+        name: { type: string }
+        price: { type: number }
+    CustomPizza:
+      allOf:
+        - $ref: "#/components/schemas/Pizza"
+        - type: object
+          properties:
+            ingredients:
+              type: array
+              items: { $ref: "#/components/schemas/Ingredient" }
+    Order:
+      type: object
+      properties:
+        pizzas:
+          type: array
+          items:
+            anyOf:
+              - $ref: "#/components/schemas/Pizza"
+              - $ref: "#/components/schemas/CustomPizza"
+    Price:
+      type: object
+      properties:
+        total: { type: number }
+        deliveryFee: { type: number }
+        grandTotal: { type: number }

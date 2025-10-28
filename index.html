@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Commander une Pizza</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <h1>🍕 Commander une Pizza</h1>
+
+    <div class="menu">
+      <button onclick="addPizza('Margherita', 10)">Margherita - 10€</button>
+      <button onclick="addPizza('Regina', 22)">Regina - 22€</button>
+      <button onclick="addPizza('4 Fromages', 15)">4 Fromages - 15€</button>
+    </div>
+
+    <!-- NEW: Section pizza personnalisée -->
+    <section class="custom">
+      <h2>Personnaliser ma pizza</h2>
+      <p>Base : 8€ — ajoute des ingrédients :</p>
+      <div id="custom-builder"></div>
+    </section>
+
+    <h2>Votre commande :</h2>
+    <ul id="order-list"></ul>
+
+    <p id="total"></p>
+    <p id="delivery"></p>
+
+    <button id="checkout">Commander</button>
+
+    <!-- Import du module principal -->
+    <script type="module" src="js/app.js"></script>
+  </body>
+</html>
