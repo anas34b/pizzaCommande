@@ -2,34 +2,140 @@
 <html lang="fr">
   <head>
     <meta charset="UTF-8" />
-    <title>Commander une Pizza</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>🍕 Pizza Express</title>
     <link rel="stylesheet" href="style.css" />
   </head>
   <body>
-    <h1>🍕 Commander une Pizza</h1>
+    <!-- Header / App Bar -->
+    <header class="appbar">
+      <div class="container appbar-inner">
+        <div class="brand">
+          <span class="logo">🍕</span>
+          <span class="title">Pizza Express</span>
+        </div>
+        <nav class="nav">
+          <a href="#menu">Menu</a>
+          <a href="#custom">Personnalisée</a>
+          <a href="#orders">Commandes</a>
+        </nav>
+      </div>
+    </header>
 
-    <div class="menu">
-      <button onclick="addPizza('Margherita', 10)">Margherita - 10€</button>
-      <button onclick="addPizza('Regina', 22)">Regina - 22€</button>
-      <button onclick="addPizza('4 Fromages', 15)">4 Fromages - 15€</button>
-    </div>
-
-    <!-- NEW: Section pizza personnalisée -->
-    <section class="custom">
-      <h2>Personnaliser ma pizza</h2>
-      <p>Base : 8€ — ajoute des ingrédients :</p>
-      <div id="custom-builder"></div>
+    <!-- Hero -->
+    <section class="hero">
+      <div class="container hero-inner">
+        <div class="hero-text">
+          <h1>Des pizzas chaudes, livrées vite.</h1>
+          <p>
+            Livraison <strong>gratuite dès 30€</strong>. Compose la tienne en 3
+            clics.
+          </p>
+          <a class="btn btn-primary" href="#menu">Voir le menu</a>
+        </div>
+        <div class="hero-art" aria-hidden="true">🥗🥓🧀🍄🍅</div>
+      </div>
     </section>
 
-    <h2>Votre commande :</h2>
-    <ul id="order-list"></ul>
+    <!-- Main layout -->
+    <main class="container layout">
+      <!-- Left column: Menu + Custom -->
+      <div class="col-left">
+        <!-- Menu -->
+        <section id="menu" class="card">
+          <h2>Menu</h2>
+          <div class="cards-grid">
+            <article class="pizzacard">
+              <div class="pc-head">
+                <h3>Margherita</h3>
+                <span class="price">10€</span>
+              </div>
+              <p>Tomate, mozzarella, basilic.</p>
+              <button
+                class="btn btn-ghost"
+                onclick="addPizza('Margherita', 10)"
+              >
+                Ajouter
+              </button>
+            </article>
 
-    <p id="total"></p>
-    <p id="delivery"></p>
+            <article class="pizzacard">
+              <div class="pc-head">
+                <h3>Regina</h3>
+                <span class="price">22€</span>
+              </div>
+              <p>Jambon, champignons, mozzarella.</p>
+              <button class="btn btn-ghost" onclick="addPizza('Regina', 22)">
+                Ajouter
+              </button>
+            </article>
 
-    <button id="checkout">Commander</button>
+            <article class="pizzacard">
+              <div class="pc-head">
+                <h3>4 Fromages</h3>
+                <span class="price">15€</span>
+              </div>
+              <p>Mozza, gorgonzola, emmental, parmesan.</p>
+              <button
+                class="btn btn-ghost"
+                onclick="addPizza('4 Fromages', 15)"
+              >
+                Ajouter
+              </button>
+            </article>
+          </div>
+        </section>
 
-    <!-- Import du module principal -->
+        <!-- Custom builder -->
+        <section id="custom" class="card">
+          <h2>Personnaliser ma pizza</h2>
+          <p class="muted">
+            Base : <strong>8€</strong> — ajoute des ingrédients :
+          </p>
+          <div id="custom-builder"></div>
+        </section>
+
+        <!-- Orders history -->
+        <section class="card">
+          <h2>Commandes passées</h2>
+          <div id="orders" class="orders-grid"></div>
+        </section>
+      </div>
+
+      <!-- Right column: Cart -->
+      <aside class="col-right">
+        <section class="card sticky">
+          <h2>Mon panier</h2>
+          <ul id="order-list" class="list"></ul>
+
+          <div class="totals">
+            <div>
+              <span class="muted">Sous-total</span><span id="total">0€</span>
+            </div>
+            <div>
+              <span class="muted">Livraison</span><span id="delivery">0€</span>
+            </div>
+            <div class="grand">
+              <span>Total à payer</span>
+              <span id="grand">—</span>
+            </div>
+          </div>
+
+          <button id="checkout" class="btn btn-primary fullwidth">
+            Commander
+          </button>
+          <p class="hint muted">Livraison gratuite dès 30€.</p>
+        </section>
+      </aside>
+    </main>
+
+    <footer class="footer">
+      <div class="container">
+        <small>© 2025 Pizza Express — Démo front</small>
+      </div>
+    </footer>
+
+    <!-- JS app -->
     <script type="module" src="js/app.js"></script>
   </body>
 </html>

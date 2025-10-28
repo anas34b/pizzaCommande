@@ -2,11 +2,11 @@
 import { Pizza } from "./Pizza.js";
 import { Order } from "./Order.js";
 
-// NEW: imports pour la pizza personnalisée
+// NEW: imports pour la pizza personnalisée (si tu les as)
 import { Ingredient } from "./Ingredient.js";
 import { CustomPizza } from "./CustomPizza.js";
 
-// EXISTANT
+// EXISTANT (ta petite simulation de test)
 const order = new Order([new Pizza("Margherita", 10)]);
 order.addPizza(new Pizza("Regina", 22));
 console.assert(
@@ -19,6 +19,10 @@ const myOrder = new Order();
 const orderList = document.getElementById("order-list");
 const totalEl = document.getElementById("total");
 const deliveryEl = document.getElementById("delivery");
+
+// NEW: zone des commandes passées (container dans index.html)
+const ordersEl = document.getElementById("orders");
+const placedOrders = []; // stockage en mémoire des commandes ajoutées en bas
 
 // NEW: catalogue d’ingrédients proposés dans l’UI
 const AVAILABLE_INGREDIENTS = [
@@ -127,10 +131,97 @@ function renderOrder() {
   deliveryEl.textContent = `Frais de livraison : ${price.deliveryFee} €`;
 }
 
-// EXISTANT
+// NEW: crée un "snapshot" immuable d'une commande pour l'historique
+function snapshotOrder(order) {
+  const price = order.price();
+  return {
+    id: Date.now() + Math.random().toString(16).slice(2),
+    createdAt: new Date().toLocaleString(),
+    items: order.pizzas.map((p) => ({
+      label: "ingredients" in p ? p.label : p.name,
+      price: p.price,
+    })),
+    totals: {
+      total: price.total,
+      delivery: price.deliveryFee,
+      grand: price.grandTotal,
+    },
+  };
+}
+
+// NEW: rendu des commandes passées (cartes en bas)
+function renderPlacedOrders() {
+  if (!ordersEl) return;
+  ordersEl.innerHTML = "";
+
+  placedOrders.forEach((o) => {
+    const card = document.createElement("div");
+    card.className = "order-card";
+
+    const header = document.createElement("div");
+    header.className = "order-header";
+    header.innerHTML = `
+      <span>Commande #${o.id.slice(-6)}</span>
+      <span class="pill">${o.createdAt}</span>
+    `;
+
+    const ul = document.createElement("ul");
+    ul.className = "order-lines";
+    o.items.forEach((it) => {
+      const li = document.createElement("li");
+      li.textContent = `${it.label} — ${it.price}€`;
+      ul.appendChild(li);
+    });
+
+    const totals = document.createElement("div");
+    totals.className = "order-totals";
+    totals.innerHTML = `
+      <span class="pill">Total: ${o.totals.total}€</span>
+      <span class="pill">Livraison: ${o.totals.delivery}€</span>
+      <span class="pill"><strong>À payer: ${o.totals.grand}€</strong></span>
+    `;
+
+    const actions = document.createElement("div");
+    const cancelBtn = document.createElement("button");
+    cancelBtn.className = "btn-cancel";
+    cancelBtn.textContent = "Annuler la commande";
+    cancelBtn.addEventListener("click", () => {
+      const idx = placedOrders.findIndex((x) => x.id === o.id);
+      if (idx >= 0) {
+        placedOrders.splice(idx, 1);
+        renderPlacedOrders();
+      }
+    });
+    actions.appendChild(cancelBtn);
+
+    card.appendChild(header);
+    card.appendChild(ul);
+    card.appendChild(totals);
+    card.appendChild(actions);
+
+    ordersEl.appendChild(card);
+  });
+}
+
+// EXISTANT (action "Commander")
+// -> on ajoute maintenant: créer une carte en bas + vider le panier
 document.getElementById("checkout").addEventListener("click", () => {
-  const price = myOrder.price();
-  alert(`Merci pour votre commande ! Total à payer : ${price.grandTotal} €`);
+  if (myOrder.pizzas.length === 0) {
+    alert("Votre panier est vide.");
+    return;
+  }
+
+  // NEW: ajouter l'entrée dans l'historique
+  const snap = snapshotOrder(myOrder);
+  placedOrders.push(snap);
+  renderPlacedOrders();
+
+  // vider le panier courant
+  myOrder.pizzas.length = 0;
+  renderOrder();
+
+  // feedback
+  alert(`Commande ajoutée ! Total à payer: ${snap.totals.grand} €`);
 });
 
 // EXISTANT
