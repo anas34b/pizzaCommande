@@ -42,37 +42,102 @@ function addPizza(name, price) {
   myOrder.addPizza(pizza);
   renderOrder();
 }
+// NEW: helper format prix "12,50€"
+function fmt(n) {
+  return (Math.round(n * 100) / 100).toString().replace(".", ",") + "€";
+}
 
-// NEW: construit la section builder en HTML (checklist ingrédients)
+// NEW: builder moderne (chips + prix live)
 function mountCustomBuilder() {
   const mount = document.getElementById("custom-builder");
   if (!mount) return;
 
-  // Liste des cases à cocher
+  const wrap = document.createElement("div");
+  wrap.className = "builder";
+
+  // Toolbar
+  const toolbar = document.createElement("div");
+  toolbar.className = "builder-toolbar";
+  toolbar.innerHTML = `
+    <div class="muted">Choisis tes ingrédients ci-dessous</div>
+    <div class="toolbar-ctas">
+      <button id="clear-custom" class="btn-outline" type="button">Effacer</button>
+    </div>
+  `;
+
+  // Grille (on garde l'ID pour compatibilité avec addCustomPizzaFromUI)
   const ul = document.createElement("ul");
   ul.id = "ingredients-list";
-  ul.className = "ingredients";
 
   AVAILABLE_INGREDIENTS.forEach((ing, idx) => {
     const li = document.createElement("li");
-    const id = `ing-${idx}`;
-    li.innerHTML = `
-      <label for="${id}">
-        <input type="checkbox" id="${id}" data-name="${ing.name}" data-price="${ing.price}">
-        ${ing.name} (+${ing.price}€)
-      </label>
+
+    const input = document.createElement("input");
+    input.type = "checkbox";
+    input.className = "ing-input";
+    input.id = `ing-${idx}`;
+    input.dataset.name = ing.name;
+    input.dataset.price = ing.price;
+
+    const label = document.createElement("label");
+    label.className = "ing-chip";
+    label.setAttribute("for", input.id);
+    label.innerHTML = `
+      <span class="name">${ing.name}</span>
+      <span class="badge">+${fmt(ing.price)}</span>
     `;
+
+    input.addEventListener("change", updateCustomPreview);
+
+    li.appendChild(input);
+    li.appendChild(label);
     ul.appendChild(li);
   });
 
-  // Bouton ajout pizza personnalisée
-  const btn = document.createElement("button");
-  btn.id = "add-custom";
-  btn.textContent = "Ajouter pizza personnalisée";
-  btn.addEventListener("click", addCustomPizzaFromUI);
+  // Actions (prix live + CTA Ajouter)
+  const actions = document.createElement("div");
+  actions.className = "builder-actions";
+  actions.innerHTML = `
+    <div class="builder-price">
+      <span>Base: <small>8€</small></span>
+      <span> + Suppléments: <small id="custom-extra">0€</small></span>
+      <span> = Total: <strong id="custom-total">8€</strong></span>
+    </div>
+    <div class="builder-ctas">
+      <button id="add-custom" class="btn btn-primary" type="button">Ajouter pizza personnalisée</button>
+    </div>
+  `;
 
-  mount.appendChild(ul);
-  mount.appendChild(btn);
+  wrap.appendChild(toolbar);
+  wrap.appendChild(ul);
+  wrap.appendChild(actions);
+  mount.appendChild(wrap);
+
+  // branchements
+  document
+    .getElementById("add-custom")
+    .addEventListener("click", addCustomPizzaFromUI);
+  document.getElementById("clear-custom").addEventListener("click", () => {
+    document
+      .querySelectorAll("#ingredients-list .ing-input:checked")
+      .forEach((c) => (c.checked = false));
+    updateCustomPreview();
+  });
+
+  updateCustomPreview();
+}
+
+// NEW: calcule et affiche le prix des suppléments en direct
+function updateCustomPreview() {
+  const checks = [
+    ...document.querySelectorAll("#ingredients-list .ing-input:checked"),
+  ];
+  const extra = checks.reduce((s, c) => s + Number(c.dataset.price), 0);
+  const base = 8;
+  const extraEl = document.getElementById("custom-extra");
+  const totalEl = document.getElementById("custom-total");
+  if (extraEl) extraEl.textContent = fmt(extra);
+  if (totalEl) totalEl.textContent = fmt(base + extra);
 }
 
 // NEW: créer une CustomPizza depuis les cases cochées
@@ -129,6 +194,9 @@ function renderOrder() {
   const price = myOrder.price();
   totalEl.textContent = `Total : ${price.total} €`;
   deliveryEl.textContent = `Frais de livraison : ${price.deliveryFee} €`;
+
+  const grandEl = document.getElementById("grand");
+  if (grandEl) grandEl.textContent = `${price.grandTotal} €`;
 }
 
 // NEW: crée un "snapshot" immuable d'une commande pour l'historique
